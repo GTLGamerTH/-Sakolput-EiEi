@@ -1182,15 +1182,25 @@
       document.getElementById('adm-pin').value = currentData.pin;
     }
 
+    let adminPromptBusy = false;
+
     function openAdminPage() {
-      const entered = prompt('กรอกรหัสผ่านหลังบ้าน:');
-      if (entered === null) return;
-      if (entered === currentData.pin) {
-        fillAdminForm();
-        openPage('admin');
-      } else {
-        showToast('รหัสผ่านไม่ถูกต้อง');
-      }
+      if (adminPromptBusy) return;
+      adminPromptBusy = true;
+      setTimeout(() => {
+        const entered = window.prompt('กรอกรหัสผ่านหลังบ้าน (ค่าเริ่มต้น: ' + (currentData.pin || '1234') + '):');
+        adminPromptBusy = false;
+        if (entered === null) return;
+        const cleanInput = String(entered).trim();
+        const expectedPin = String(currentData.pin || '1234').trim();
+        if (cleanInput === expectedPin) {
+          fillAdminForm();
+          openPage('admin');
+          showToast('เข้าสู่ระบบหลังบ้านแล้ว');
+        } else {
+          showToast('รหัสผ่านไม่ถูกต้อง');
+        }
+      }, 60);
     }
 
     function handleAdminLinkClick(event) {
@@ -1410,7 +1420,7 @@
     document.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
 
     window.addEventListener('hashchange', function() {
-      if (window.location.hash === '#admin') {
+      if (window.location.hash === '#admin' && !document.getElementById('page-admin').classList.contains('active')) {
         openAdminPage();
       }
     });
@@ -1430,9 +1440,6 @@
     }
 
     renderAll();
-    if (window.location.hash === '#admin') {
-      setTimeout(openAdminPage, 150);
-    }
   </script>
 </body>
   </html>
