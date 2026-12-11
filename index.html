@@ -19,6 +19,10 @@
       --text-muted: #6b5e85;
       --radius-lg: 22px;
       --radius-md: 16px;
+      --card-blur: 0px;
+      --card-border: rgba(255, 255, 255, 0.55);
+      --card-shadow: 0 10px 26px rgba(24, 9, 51, 0.24);
+      --glow-color: rgba(168, 85, 247, 0.45);
     }
 
     * {
@@ -32,11 +36,52 @@
     body {
       min-height: 100vh;
       background: var(--bg-gradient);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: var(--text-main);
       display: flex;
       justify-content: center;
       padding: 16px 14px 96px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* พื้นหลังรูปภาพ / วอลเปเปอร์ที่ตั้งค่าได้ */
+    .bg-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    .bg-wallpaper-layer.active {
+      opacity: 1;
+    }
+
+    .bg-overlay-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(18, 6, 42, 0.35);
       transition: background 0.3s ease;
+    }
+
+    /* เลเยอร์เอฟเฟคอนุภาค / วิบวับ / หิมะ / วงแสง */
+    .fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
     }
 
     .container {
@@ -45,14 +90,42 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* สไตล์การ์ด / ตกแต่งสวยๆ */
+    .glass-surface {
+      background: var(--card-bg);
+      backdrop-filter: blur(var(--card-blur));
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    body.style-neon .glass-surface {
+      border: 1px solid rgba(216, 180, 254, 0.75);
+      box-shadow: 0 0 18px var(--glow-color), 0 10px 26px rgba(15, 4, 38, 0.35);
+    }
+
+    body.style-soft .top-bar,
+    body.style-soft .announce-card,
+    body.style-soft .menu-card,
+    body.style-soft .content-card {
+      border-radius: 28px;
+    }
+
+    body.style-sharp .top-bar,
+    body.style-sharp .announce-card,
+    body.style-sharp .menu-card,
+    body.style-sharp .content-card {
+      border-radius: 12px;
     }
 
     /* แถบสถานะด้านบน */
     .top-bar {
-      background: var(--card-bg);
       border-radius: var(--radius-lg);
       padding: 14px 18px;
-      box-shadow: 0 8px 24px rgba(24, 9, 51, 0.25);
     }
 
     .status-row {
@@ -104,7 +177,7 @@
       display: none;
       flex-direction: column;
       gap: 14px;
-      animation: fadeIn 0.22s ease;
+      animation: fadeIn 0.24s ease;
     }
 
     .page.active {
@@ -112,7 +185,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -124,7 +197,7 @@
       border-radius: var(--radius-lg);
       overflow: hidden;
       background: linear-gradient(135deg, var(--primary), #c084fc);
-      box-shadow: 0 10px 25px rgba(24, 9, 51, 0.3);
+      box-shadow: var(--card-shadow);
       position: relative;
       display: flex;
       align-items: center;
@@ -142,27 +215,28 @@
       text-align: center;
       color: #ffffff;
       padding: 20px;
+      position: relative;
+      z-index: 2;
     }
 
     .banner-placeholder h2 {
       font-size: 24px;
       font-weight: 700;
       letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
     .banner-placeholder p {
       font-size: 13.5px;
-      opacity: 0.92;
+      opacity: 0.94;
       margin-top: 4px;
     }
 
     /* กล่องประกาศ */
     .announce-card {
-      background: var(--card-bg);
       border-radius: var(--radius-lg);
       padding: 18px 16px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(24, 9, 51, 0.2);
     }
 
     .badge {
@@ -174,6 +248,7 @@
       padding: 4px 16px;
       border-radius: 999px;
       margin-bottom: 10px;
+      box-shadow: 0 4px 12px var(--glow-color);
     }
 
     .announce-card h1 {
@@ -196,17 +271,19 @@
     }
 
     .menu-card {
-      background: var(--card-bg);
       border-radius: var(--radius-lg);
       padding: 18px 16px;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 8px 20px rgba(24, 9, 51, 0.18);
-      border: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      border: 1px solid var(--card-border);
       text-align: left;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
     }
 
     .menu-card:active {
@@ -245,26 +322,6 @@
       margin-top: 2px;
     }
 
-    /* ลิงก์เข้าหลังบ้านด้านล่างสุด */
-    .admin-link-wrap {
-      text-align: center;
-      margin-top: 6px;
-    }
-
-    .admin-text-link {
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 12.5px;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      display: inline-block;
-      padding: 4px 8px;
-    }
-
-    .admin-text-link:active {
-      color: #ffffff;
-    }
-
     /* หัวหน้าย่อย + ปุ่มย้อนกลับ */
     .sub-header {
       display: flex;
@@ -272,6 +329,7 @@
       gap: 12px;
       color: #ffffff;
       padding: 4px 2px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
     .back-btn {
@@ -285,7 +343,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       flex-shrink: 0;
     }
 
@@ -297,15 +355,13 @@
 
     .sub-header span {
       font-size: 12px;
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
     /* การ์ดเนื้อหาด้านใน */
     .content-card {
-      background: var(--card-bg);
       border-radius: var(--radius-lg);
       padding: 18px;
-      box-shadow: 0 8px 24px rgba(24, 9, 51, 0.2);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -329,9 +385,9 @@
     }
 
     .pay-bank {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .pay-number {
@@ -339,6 +395,7 @@
       font-weight: 700;
       color: var(--text-main);
       margin: 2px 0;
+      word-break: break-all;
     }
 
     .pay-name {
@@ -475,12 +532,12 @@
       font-weight: 700;
     }
 
-    /* กล่องกรอกรหัสผ่านแบบในหน้าเว็บ (ไม่พึ่ง window.prompt) */
+    /* กล่องกรอกรหัสผ่านแบบในหน้าเว็บ */
     .pin-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 6, 36, 0.65);
+      background: rgba(15, 6, 36, 0.68);
       z-index: 120;
       align-items: center;
       justify-content: center;
@@ -527,7 +584,7 @@
       color: var(--text-main);
     }
 
-    .admin-input, .admin-textarea {
+    .admin-input, .admin-textarea, .admin-select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -538,7 +595,7 @@
       outline: none;
     }
 
-    .admin-input:focus, .admin-textarea:focus {
+    .admin-input:focus, .admin-textarea:focus, .admin-select:focus {
       border-color: var(--primary);
     }
 
@@ -567,6 +624,48 @@
     .preset-btn.active {
       border-color: #1f1635;
       transform: scale(0.97);
+    }
+
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-pill-btn {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #ddd6fe;
+      background: var(--subcard-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .style-pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .range-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 44px;
+      text-align: right;
     }
 
     .btn-row {
@@ -680,6 +779,11 @@
 </head>
 <body>
 
+  <!-- เลเยอร์พื้นหลัง & เอฟเฟค -->
+  <div class="bg-wallpaper-layer" id="bg-wallpaper"></div>
+  <div class="bg-overlay-layer" id="bg-overlay"></div>
+  <canvas class="fx-canvas" id="fx-canvas"></canvas>
+
   <div class="toast" id="toast">บันทึกเรียบร้อยแล้ว</div>
 
   <!-- กล่องกรอกรหัสผ่านหลังบ้าน -->
@@ -697,7 +801,7 @@
 
   <div class="container">
     <!-- แถบด้านบน -->
-    <header class="top-bar">
+    <header class="top-bar glass-surface">
       <div class="status-row">
         <span id="live-time">22:41:00</span>
         <div class="status-icons">
@@ -722,14 +826,14 @@
     <main id="page-home" class="page active">
       <div class="banner-card" id="banner-box"></div>
 
-      <div class="announce-card">
+      <div class="announce-card glass-surface">
         <span class="badge" id="display-badge">ประกาศจากทางร้าน</span>
         <h1 id="display-announce-title">Sakolput EiEi 💜</h1>
         <p id="display-announce-sub">• กลางเดิมพัน • บริการกลางปลอดภัย 100%</p>
       </div>
 
       <div class="menu-grid">
-        <button type="button" class="menu-card" onclick="openPage('payment')">
+        <button type="button" class="menu-card glass-surface" onclick="openPage('payment')">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           </div>
@@ -739,7 +843,7 @@
           </div>
         </button>
 
-        <button type="button" class="menu-card" onclick="openPage('contact')">
+        <button type="button" class="menu-card glass-surface" onclick="openPage('contact')">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           </div>
@@ -749,7 +853,7 @@
           </div>
         </button>
 
-        <button type="button" class="menu-card full" onclick="openPage('rules')">
+        <button type="button" class="menu-card full glass-surface" onclick="openPage('rules')">
           <div class="icon-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           </div>
@@ -759,8 +863,6 @@
           </div>
         </button>
       </div>
-
-
     </main>
 
     <!-- 2. หน้าชำระเงิน (PAYMENT) -->
@@ -775,7 +877,7 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <div class="content-card glass-surface">
         <div class="section-label">บัญชีรับเงิน</div>
 
         <div class="pay-item">
@@ -794,15 +896,18 @@
 
         <div class="pay-item">
           <div>
-            <div class="pay-bank">ธนาคารกสิกรไทย (KBank)</div>
+            <div class="pay-bank" id="display-bank-label">ธนาคารกสิกรไทย (KBank)</div>
             <div class="pay-number" id="display-bank-num">2138612565</div>
             <div class="pay-name" id="display-bank-name">สกลพัฒน์</div>
           </div>
           <button type="button" class="copy-btn" onclick="copyText(currentData.bankNum)">คัดลอก</button>
         </div>
+
+        <!-- ช่องธนาคารเพิ่มเติมที่พิมพ์ชื่อธนาคารได้เอง -->
+        <div id="custom-bank-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
-      <div class="content-card">
+      <div class="content-card glass-surface">
         <div class="section-label">สแกน QR Code</div>
         <div class="qr-box" id="qr-box"></div>
       </div>
@@ -820,7 +925,7 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <div class="content-card glass-surface">
         <div class="accordion-header" onclick="toggleRule('rule-main', this)">
           <div class="accordion-title">💜 กฎกลางเดิมพัน</div>
           <span>▲</span>
@@ -828,7 +933,7 @@
         <div class="accordion-body" id="rule-main"></div>
       </div>
 
-      <div class="content-card">
+      <div class="content-card glass-surface">
         <div class="accordion-header" onclick="toggleRule('rule-dispute', this)">
           <div class="accordion-title">🙇 จบเกมค้านได้เลย 3 เรื่อง</div>
           <span>▲</span>
@@ -836,7 +941,7 @@
         <div class="accordion-body" id="rule-dispute"></div>
       </div>
 
-      <div class="content-card">
+      <div class="content-card glass-surface">
         <div class="accordion-header" onclick="toggleRule('rule-check', this)">
           <div class="accordion-title">👉 กฎการเช็ค</div>
           <span>▲</span>
@@ -857,7 +962,7 @@
         </div>
       </div>
 
-      <div class="content-card" id="contact-list"></div>
+      <div class="content-card glass-surface" id="contact-list"></div>
     </section>
 
     <!-- 5. หน้าหลังบ้าน (ADMIN) -->
@@ -868,31 +973,99 @@
         </button>
         <div>
           <h2>ระบบหลังบ้าน</h2>
-          <span>ปรับแต่งข้อมูลเว็บแบบเรียลไทม์</span>
+          <span>ตกแต่งธีม พื้นหลัง เอฟเฟค และธนาคาร</span>
         </div>
       </div>
 
-      <div class="content-card">
-        <div class="section-label">🎨 สีเว็บ & ธีม</div>
-        <div class="theme-presets">
-          <button type="button" class="preset-btn" style="background:#7c3aed" onclick="applyPreset('purple', this)">ม่วงหลัก</button>
-          <button type="button" class="preset-btn" style="background:#db2777" onclick="applyPreset('pink', this)">ชมพูแดง</button>
-          <button type="button" class="preset-btn" style="background:#2563eb" onclick="applyPreset('blue', this)">ฟ้าน้ำเงิน</button>
-          <button type="button" class="preset-btn" style="background:#18181b" onclick="applyPreset('dark', this)">ดำเท่</button>
+      <!-- หมวด 1: ระบบตกแต่งสวยๆ & พื้นหลังเว็บ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">✨ ตกแต่งหน้าเว็บ & พื้นหลัง</div>
+
+        <div class="admin-group">
+          <label class="admin-label">ธีมสีด่วน</label>
+          <div class="theme-presets">
+            <button type="button" class="preset-btn" style="background:#7c3aed" onclick="applyPreset('purple', this)">ม่วงหลัก</button>
+            <button type="button" class="preset-btn" style="background:#db2777" onclick="applyPreset('pink', this)">ชมพูแดง</button>
+            <button type="button" class="preset-btn" style="background:#2563eb" onclick="applyPreset('blue', this)">ฟ้าน้ำเงิน</button>
+            <button type="button" class="preset-btn" style="background:#18181b" onclick="applyPreset('dark', this)">ดำเท่</button>
+          </div>
         </div>
+
         <div class="btn-row">
           <div class="admin-group">
             <label class="admin-label">สีหลัก</label>
-            <input type="color" id="adm-primary" class="admin-input" style="height:42px;padding:4px;">
+            <input type="color" id="adm-primary" class="admin-input" style="height:42px;padding:4px;" oninput="livePreviewDecor()">
           </div>
           <div class="admin-group">
             <label class="admin-label">สีพื้นหลังเข้ม</label>
-            <input type="color" id="adm-bg-dark" class="admin-input" style="height:42px;padding:4px;">
+            <input type="color" id="adm-bg-dark" class="admin-input" style="height:42px;padding:4px;" oninput="livePreviewDecor()">
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ทรงการ์ด / สไตล์กรอบ</label>
+          <div class="style-pills" id="card-style-pills">
+            <button type="button" class="style-pill-btn" data-style="glass" onclick="selectCardStyle('glass', this)">กระจกใส</button>
+            <button type="button" class="style-pill-btn" data-style="neon" onclick="selectCardStyle('neon', this)">เรืองแสง</button>
+            <button type="button" class="style-pill-btn" data-style="soft" onclick="selectCardStyle('soft', this)">โค้งมนละมุน</button>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความโปร่งใสของการ์ด</label>
+          <div class="range-row">
+            <input type="range" id="adm-card-opacity" min="55" max="100" step="1" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-card-opacity">96%</span>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความเบลอพื้นหลังการ์ด (Glass Blur)</label>
+          <div class="range-row">
+            <input type="range" id="adm-card-blur" min="0" max="18" step="1" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-card-blur">0px</span>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">รูปพื้นหลังทั้งเว็บ (อัปโหลดหรือวางลิงก์รูป)</label>
+          <input type="file" id="adm-bg-file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, 'bg')">
+          <input type="text" id="adm-bg-url" class="admin-input" placeholder="วางลิงก์รูปพื้นหลัง https://... หรือเว้นว่างเพื่อใช้สีไล่ระดับ" oninput="livePreviewDecor()">
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความมืดชั้นฟิลเตอร์ทับรูปพื้นหลัง</label>
+          <div class="range-row">
+            <input type="range" id="adm-bg-overlay" min="0" max="80" step="5" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-bg-overlay">35%</span>
           </div>
         </div>
       </div>
 
-      <div class="content-card">
+      <!-- หมวด 2: เอฟเฟคหน้าเว็บ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">🎆 เอฟเฟคหน้าเว็บ</div>
+        <div class="admin-group">
+          <label class="admin-label">เลือกรูปแบบเอฟเฟค</label>
+          <select id="adm-fx-type" class="admin-select" onchange="livePreviewDecor()">
+            <option value="sparkle">✨ วิบวับ / ประกายดาว</option>
+            <option value="snow">❄️ หิมะโปรย / ละอองนุ่ม</option>
+            <option value="bubbles">🫧 ฟองสบู่ลอยขึ้น</option>
+            <option value="sakura">🌸 กลีบดอกไม้ร่วง</option>
+            <option value="none">🚫 ปิดเอฟเฟค</option>
+          </select>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">ความหนาแน่นของเอฟเฟค</label>
+          <div class="range-row">
+            <input type="range" id="adm-fx-density" min="10" max="70" step="5" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-fx-density">30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- หมวด 3: แบนเนอร์ & ข้อความหน้าหลัก -->
+      <div class="content-card glass-surface">
         <div class="section-label">🖼 แบนเนอร์ & ข้อความหน้าหลัก</div>
         <div class="admin-group">
           <label class="admin-label">ชื่อหัวเว็บ / ชื่อร้าน</label>
@@ -909,8 +1082,9 @@
         </div>
       </div>
 
-      <div class="content-card">
-        <div class="section-label">💳 ช่องทางรับเงิน</div>
+      <!-- หมวด 4: ช่องทางรับเงิน & พิมพ์ชื่อธนาคารได้เอง -->
+      <div class="content-card glass-surface">
+        <div class="section-label">💳 ช่องทางรับเงิน & ชื่อธนาคาร</div>
         <div class="btn-row">
           <div class="admin-group">
             <label class="admin-label">เบอร์ TrueMoney Wallet</label>
@@ -925,16 +1099,28 @@
           <label class="admin-label">หมายเหตุค่าธรรมเนียม Wallet</label>
           <input type="text" id="adm-wallet-fee" class="admin-input">
         </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ชื่อธนาคารหลัก (พิมพ์ชื่อธนาคารได้เอง)</label>
+          <input type="text" id="adm-bank-label" class="admin-input" placeholder="เช่น ธนาคารกสิกรไทย / ไทยพาณิชย์ / กรุงไทย / PromptPay">
+        </div>
         <div class="btn-row">
           <div class="admin-group">
-            <label class="admin-label">เลขบัญชี กสิกรไทย</label>
+            <label class="admin-label">เลขบัญชีธนาคาร</label>
             <input type="text" id="adm-bank-num" class="admin-input">
           </div>
           <div class="admin-group">
-            <label class="admin-label">ชื่อบัญชี กสิกรไทย</label>
+            <label class="admin-label">ชื่อบัญชีธนาคาร</label>
             <input type="text" id="adm-bank-name" class="admin-input">
           </div>
         </div>
+
+        <div class="admin-group">
+          <label class="admin-label">บัญชีธนาคารเพิ่มเติม (พิมพ์ชื่อธนาคารได้เอง แยกบรรทัดละ 1 บัญชี)</label>
+          <textarea id="adm-extra-banks" class="admin-textarea" style="min-height:85px;" placeholder="รูปแบบ: ชื่อธนาคาร | เลขบัญชี | ชื่อบัญชี&#10;เช่น: ธนาคารไทยพาณิชย์ (SCB) | 1234567890 | สกลพัฒน์&#10;พร้อมเพย์ | 0808308717 | สกลพัฒน์"></textarea>
+          <div class="help-hint">คั่นข้อมูลแต่ละส่วนด้วยเครื่องหมาย <strong>|</strong> เช่น <code>ธนาคารกรุงไทย | 0987654321 | ชื่อบัญชี</code></div>
+        </div>
+
         <div class="admin-group">
           <label class="admin-label">รูป QR Code พร้อมเพย์</label>
           <input type="file" id="adm-qr-file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, 'qr')">
@@ -942,7 +1128,8 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <!-- หมวด 5: ช่องทางติดต่อ -->
+      <div class="content-card glass-surface">
         <div class="section-label">📞 ช่องทางติดต่อ</div>
         <div class="admin-group">
           <label class="admin-label">ชื่อเฟซบุ๊ก / ช่องทางหลัก</label>
@@ -962,7 +1149,8 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <!-- หมวด 6: เพลงประกอบหน้าเว็บ -->
+      <div class="content-card glass-surface">
         <div class="section-label">🎵 เพลงประกอบหน้าเว็บ</div>
         <div class="admin-group">
           <label class="admin-label">ลิงก์ YouTube หรือ YouTube Video ID</label>
@@ -971,7 +1159,8 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <!-- หมวด 7: แก้ไขกฎ -->
+      <div class="content-card glass-surface">
         <div class="section-label">📜 แก้ไขกฎ (แยกบรรทัดละ 1 ข้อ)</div>
         <div class="admin-group">
           <label class="admin-label">กฎกลางเดิมพัน</label>
@@ -987,7 +1176,8 @@
         </div>
       </div>
 
-      <div class="content-card">
+      <!-- หมวด 8: รหัสผ่าน & สำรองข้อมูล -->
+      <div class="content-card glass-surface">
         <div class="section-label">🔐 รหัสผ่านเข้าหลังบ้าน & สำรองข้อมูล</div>
         <div class="admin-group">
           <label class="admin-label">รหัสผ่านหลังบ้าน (ค่าเริ่มต้น: 1234)</label>
@@ -1015,12 +1205,19 @@
   </button>
 
   <script>
-    const STORAGE_KEY = 'sakolput_eiei_config_v1';
+    const STORAGE_KEY = 'sakolput_eiei_config_v2';
 
     const DEFAULT_DATA = {
       pin: '1234',
       primaryColor: '#7c3aed',
       bgDarkColor: '#2e1065',
+      cardStyle: 'glass',
+      cardOpacity: 96,
+      cardBlur: 4,
+      bgWallpaper: '',
+      bgOverlay: 35,
+      fxType: 'sparkle',
+      fxDensity: 30,
       brandTitle: 'Sakolput EiEi 💜',
       badgeText: 'ประกาศจากทางร้าน',
       announceSub: '• กลางเดิมพัน • บริการกลางปลอดภัย 100%',
@@ -1028,8 +1225,10 @@
       walletNum: '0808308717',
       walletName: 'สกลพัฒน์',
       walletFee: 'โอนวอมีค่าธรรมเนียม 1 บาท (+1 แลกฟรีเนียม)',
+      bankLabel: 'ธนาคารกสิกรไทย (KBank)',
       bankNum: '2138612565',
       bankName: 'สกลพัฒน์',
+      extraBanks: '',
       qrImage: '',
       fbName: 'Sakolput EiEi',
       fbUrl: 'https://www.facebook.com/share/1CwXdKAi4Z/',
@@ -1081,7 +1280,7 @@
 
     function loadData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sakolput_eiei_config_v1');
         if (saved) {
           return Object.assign({}, DEFAULT_DATA, JSON.parse(saved));
         }
@@ -1107,13 +1306,147 @@
       return match ? match[1] : '';
     }
 
-    function applyThemeColors(primary, bgDark) {
-      document.documentElement.style.setProperty('--primary', primary);
-      document.documentElement.style.setProperty('--bg-gradient', 'linear-gradient(160deg, ' + bgDark + ' 0%, ' + primary + ' 100%)');
+    function hexToRgb(hex) {
+      const clean = String(hex || '#7c3aed').replace('#', '');
+      if (clean.length !== 6) return '124, 58, 237';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return r + ', ' + g + ', ' + b;
     }
 
+    function applyDecorSettings(opts) {
+      const primary = opts.primaryColor || '#7c3aed';
+      const bgDark = opts.bgDarkColor || '#2e1065';
+      const opacityPct = Math.max(55, Math.min(100, Number(opts.cardOpacity != null ? opts.cardOpacity : 96)));
+      const blurPx = Math.max(0, Math.min(20, Number(opts.cardBlur != null ? opts.cardBlur : 0)));
+      const overlayPct = Math.max(0, Math.min(85, Number(opts.bgOverlay != null ? opts.bgOverlay : 35)));
+      const styleMode = opts.cardStyle || 'glass';
+      const wallpaper = opts.bgWallpaper || '';
+
+      document.documentElement.style.setProperty('--primary', primary);
+      document.documentElement.style.setProperty('--bg-gradient', 'linear-gradient(160deg, ' + bgDark + ' 0%, ' + primary + ' 100%)');
+      document.documentElement.style.setProperty('--card-bg', 'rgba(255, 255, 255, ' + (opacityPct / 100).toFixed(2) + ')');
+      document.documentElement.style.setProperty('--card-blur', blurPx + 'px');
+      document.documentElement.style.setProperty('--glow-color', 'rgba(' + hexToRgb(primary) + ', 0.45)');
+
+      document.body.classList.remove('style-glass', 'style-neon', 'style-soft');
+      document.body.classList.add('style-' + styleMode);
+
+      const wallEl = document.getElementById('bg-wallpaper');
+      const overlayEl = document.getElementById('bg-overlay');
+      if (wallEl) {
+        if (wallpaper) {
+          wallEl.style.backgroundImage = 'url("' + wallpaper.replace(/"/g, '&quot;') + '")';
+          wallEl.classList.add('active');
+        } else {
+          wallEl.style.backgroundImage = '';
+          wallEl.classList.remove('active');
+        }
+      }
+      if (overlayEl) {
+        overlayEl.style.background = wallpaper
+          ? 'rgba(14, 5, 34, ' + (overlayPct / 100).toFixed(2) + ')'
+          : 'rgba(14, 5, 34, 0)';
+      }
+
+      configureFx(opts.fxType || 'sparkle', Number(opts.fxDensity != null ? opts.fxDensity : 30), primary);
+    }
+
+    // ระบบเอฟเฟคแคนวาส (sparkle / snow / bubbles / sakura)
+    let fxParticles = [];
+    let fxMode = 'sparkle';
+    let fxColor = '#e9d5ff';
+
+    function configureFx(type, density, primaryHex) {
+      fxMode = type || 'sparkle';
+      fxColor = primaryHex || '#e9d5ff';
+      const count = fxMode === 'none' ? 0 : Math.max(8, Math.min(80, Number(density || 30)));
+      const w = window.innerWidth || 430;
+      const h = window.innerHeight || 800;
+      fxParticles = [];
+      for (let i = 0; i < count; i++) {
+        fxParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: fxMode === 'bubbles' ? (4 + Math.random() * 7) : (1.8 + Math.random() * 3.5),
+          speedY: fxMode === 'bubbles' ? -(0.4 + Math.random() * 1.1) : (0.5 + Math.random() * 1.4),
+          speedX: (Math.random() - 0.5) * 0.9,
+          alpha: 0.25 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    (function initFxLoop() {
+      const canvas = document.getElementById('fx-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (fxMode !== 'none' && fxParticles.length > 0) {
+          for (let i = 0; i < fxParticles.length; i++) {
+            const p = fxParticles[i];
+            p.phase += 0.03;
+            p.y += p.speedY;
+            p.x += p.speedX + Math.sin(p.phase) * 0.35;
+
+            if (p.speedY > 0 && p.y > canvas.height + 12) {
+              p.y = -12;
+              p.x = Math.random() * canvas.width;
+            } else if (p.speedY < 0 && p.y < -12) {
+              p.y = canvas.height + 12;
+              p.x = Math.random() * canvas.width;
+            }
+            if (p.x > canvas.width + 12) p.x = -12;
+            if (p.x < -12) p.x = canvas.width + 12;
+
+            ctx.save();
+            if (fxMode === 'sparkle') {
+              const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(p.phase));
+              ctx.globalAlpha = p.alpha * twinkle;
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (fxMode === 'snow') {
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (fxMode === 'bubbles') {
+              ctx.globalAlpha = p.alpha * 0.7;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (fxMode === 'sakura') {
+              ctx.globalAlpha = p.alpha * 0.85;
+              ctx.fillStyle = '#fbcfe8';
+              ctx.beginPath();
+              ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.7, p.phase, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+
     function renderAll() {
-      applyThemeColors(currentData.primaryColor, currentData.bgDarkColor);
+      applyDecorSettings(currentData);
 
       document.title = currentData.brandTitle.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9\s]/g, '').trim() || 'Sakolput EiEi';
       document.getElementById('display-brand-title').textContent = currentData.brandTitle;
@@ -1135,8 +1468,32 @@
       document.getElementById('display-wallet-num').textContent = currentData.walletNum;
       document.getElementById('display-wallet-name').textContent = currentData.walletName;
       document.getElementById('display-wallet-fee').innerHTML = '<strong>⚠️ ค่าธรรมเนียม Wallet:</strong><br>' + currentData.walletFee;
+      document.getElementById('display-bank-label').textContent = currentData.bankLabel || 'ธนาคารกสิกรไทย (KBank)';
       document.getElementById('display-bank-num').textContent = currentData.bankNum;
       document.getElementById('display-bank-name').textContent = currentData.bankName;
+
+      // เรนเดอร์บัญชีธนาคารเพิ่มเติมที่ผู้ใช้พิมพ์ชื่อธนาคารเอง
+      const extraBankWrap = document.getElementById('custom-bank-list');
+      const bankLines = String(currentData.extraBanks || '')
+        .split('\n')
+        .map(function(l) { return l.trim(); })
+        .filter(Boolean);
+      extraBankWrap.innerHTML = bankLines.map(function(line) {
+        const parts = line.split('|').map(function(s) { return s.trim(); });
+        const bName = parts[0] || 'บัญชีธนาคาร';
+        const bNum = parts[1] || '';
+        const bHolder = parts[2] || '';
+        return (
+          '<div class="pay-item">' +
+            '<div>' +
+              '<div class="pay-bank">' + bName + '</div>' +
+              '<div class="pay-number">' + bNum + '</div>' +
+              (bHolder ? '<div class="pay-name">' + bHolder + '</div>' : '') +
+            '</div>' +
+            (bNum ? '<button type="button" class="copy-btn" onclick="copyText(\'' + bNum.replace(/'/g, "\\'") + '\')">คัดลอก</button>' : '') +
+          '</div>'
+        );
+      }).join('');
 
       const qrBox = document.getElementById('qr-box');
       if (currentData.qrImage) {
@@ -1220,17 +1577,78 @@
       }
     }
 
+    function selectCardStyle(styleName, btnEl) {
+      document.querySelectorAll('.style-pill-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('adm-card-style-val').value = styleName;
+      livePreviewDecor();
+    }
+
+    function livePreviewDecor() {
+      const opEl = document.getElementById('adm-card-opacity');
+      const blEl = document.getElementById('adm-card-blur');
+      const ovEl = document.getElementById('adm-bg-overlay');
+      const fxEl = document.getElementById('adm-fx-type');
+      const fdEl = document.getElementById('adm-fx-density');
+
+      const opacityVal = opEl ? Number(opEl.value) : currentData.cardOpacity;
+      const blurVal = blEl ? Number(blEl.value) : currentData.cardBlur;
+      const overlayVal = ovEl ? Number(ovEl.value) : currentData.bgOverlay;
+      const fxTypeVal = fxEl ? fxEl.value : currentData.fxType;
+      const fxDensityVal = fdEl ? Number(fdEl.value) : currentData.fxDensity;
+
+      if (document.getElementById('val-card-opacity')) document.getElementById('val-card-opacity').textContent = opacityVal + '%';
+      if (document.getElementById('val-card-blur')) document.getElementById('val-card-blur').textContent = blurVal + 'px';
+      if (document.getElementById('val-bg-overlay')) document.getElementById('val-bg-overlay').textContent = overlayVal + '%';
+      if (document.getElementById('val-fx-density')) document.getElementById('val-fx-density').textContent = String(fxDensityVal);
+
+      const bgUrlInput = document.getElementById('adm-bg-url') ? document.getElementById('adm-bg-url').value.trim() : '';
+      const activeWallpaper = bgUrlInput || currentData.bgWallpaper || '';
+
+      applyDecorSettings({
+        primaryColor: document.getElementById('adm-primary') ? document.getElementById('adm-primary').value : currentData.primaryColor,
+        bgDarkColor: document.getElementById('adm-bg-dark') ? document.getElementById('adm-bg-dark').value : currentData.bgDarkColor,
+        cardStyle: document.getElementById('adm-card-style-val') ? document.getElementById('adm-card-style-val').value : currentData.cardStyle,
+        cardOpacity: opacityVal,
+        cardBlur: blurVal,
+        bgWallpaper: activeWallpaper,
+        bgOverlay: overlayVal,
+        fxType: fxTypeVal,
+        fxDensity: fxDensityVal
+      });
+    }
+
     function fillAdminForm() {
       document.getElementById('adm-primary').value = currentData.primaryColor;
       document.getElementById('adm-bg-dark').value = currentData.bgDarkColor;
+      if (!document.getElementById('adm-card-style-val')) {
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.id = 'adm-card-style-val';
+        document.body.appendChild(hidden);
+      }
+      document.getElementById('adm-card-style-val').value = currentData.cardStyle || 'glass';
+      document.querySelectorAll('.style-pill-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-style') === (currentData.cardStyle || 'glass'));
+      });
+
+      document.getElementById('adm-card-opacity').value = currentData.cardOpacity != null ? currentData.cardOpacity : 96;
+      document.getElementById('adm-card-blur').value = currentData.cardBlur != null ? currentData.cardBlur : 0;
+      document.getElementById('adm-bg-url').value = currentData.bgWallpaper && currentData.bgWallpaper.indexOf('data:') === 0 ? '' : (currentData.bgWallpaper || '');
+      document.getElementById('adm-bg-overlay').value = currentData.bgOverlay != null ? currentData.bgOverlay : 35;
+      document.getElementById('adm-fx-type').value = currentData.fxType || 'sparkle';
+      document.getElementById('adm-fx-density').value = currentData.fxDensity != null ? currentData.fxDensity : 30;
+
       document.getElementById('adm-brand').value = currentData.brandTitle;
       document.getElementById('adm-sub').value = currentData.announceSub;
       document.getElementById('adm-banner-url').value = currentData.bannerImage.indexOf('data:') === 0 ? '' : currentData.bannerImage;
       document.getElementById('adm-wallet-num').value = currentData.walletNum;
       document.getElementById('adm-wallet-name').value = currentData.walletName;
       document.getElementById('adm-wallet-fee').value = currentData.walletFee;
+      document.getElementById('adm-bank-label').value = currentData.bankLabel || 'ธนาคารกสิกรไทย (KBank)';
       document.getElementById('adm-bank-num').value = currentData.bankNum;
       document.getElementById('adm-bank-name').value = currentData.bankName;
+      document.getElementById('adm-extra-banks').value = currentData.extraBanks || '';
       document.getElementById('adm-qr-url').value = currentData.qrImage.indexOf('data:') === 0 ? '' : currentData.qrImage;
       document.getElementById('adm-fb-name').value = currentData.fbName;
       document.getElementById('adm-fb-url').value = currentData.fbUrl;
@@ -1241,6 +1659,7 @@
       document.getElementById('adm-rules-dispute').value = currentData.rulesDispute;
       document.getElementById('adm-rules-check').value = currentData.rulesCheck;
       document.getElementById('adm-pin').value = currentData.pin;
+      livePreviewDecor();
     }
 
     function applyPreset(theme, btnEl) {
@@ -1255,7 +1674,7 @@
       const p = presets[theme] || presets.purple;
       document.getElementById('adm-primary').value = p.primary;
       document.getElementById('adm-bg-dark').value = p.dark;
-      applyThemeColors(p.primary, p.dark);
+      livePreviewDecor();
     }
 
     function handleImageUpload(event, target) {
@@ -1266,19 +1685,23 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxW = target === 'banner' ? 800 : 500;
+          const maxW = target === 'bg' ? 1080 : (target === 'banner' ? 800 : 500);
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          const compressed = canvas.toDataURL('image/jpeg', 0.75);
           if (target === 'banner') {
             currentData.bannerImage = compressed;
             document.getElementById('adm-banner-url').value = '';
-          } else {
+          } else if (target === 'qr') {
             currentData.qrImage = compressed;
             document.getElementById('adm-qr-url').value = '';
+          } else if (target === 'bg') {
+            currentData.bgWallpaper = compressed;
+            document.getElementById('adm-bg-url').value = '';
+            livePreviewDecor();
           }
           showToast('อัปโหลดรูปพร้อมบันทึกแล้ว');
         };
@@ -1290,9 +1713,23 @@
     function saveAdminSettings() {
       const bannerUrlInput = document.getElementById('adm-banner-url').value.trim();
       const qrUrlInput = document.getElementById('adm-qr-url').value.trim();
+      const bgUrlInput = document.getElementById('adm-bg-url').value.trim();
 
       currentData.primaryColor = document.getElementById('adm-primary').value;
       currentData.bgDarkColor = document.getElementById('adm-bg-dark').value;
+      currentData.cardStyle = document.getElementById('adm-card-style-val') ? document.getElementById('adm-card-style-val').value : 'glass';
+      currentData.cardOpacity = Number(document.getElementById('adm-card-opacity').value);
+      currentData.cardBlur = Number(document.getElementById('adm-card-blur').value);
+      currentData.bgOverlay = Number(document.getElementById('adm-bg-overlay').value);
+      currentData.fxType = document.getElementById('adm-fx-type').value;
+      currentData.fxDensity = Number(document.getElementById('adm-fx-density').value);
+
+      if (bgUrlInput) {
+        currentData.bgWallpaper = bgUrlInput;
+      } else if (!document.getElementById('adm-bg-file').files.length && document.getElementById('adm-bg-url').value === '') {
+        currentData.bgWallpaper = '';
+      }
+
       currentData.brandTitle = document.getElementById('adm-brand').value.trim() || DEFAULT_DATA.brandTitle;
       currentData.announceSub = document.getElementById('adm-sub').value.trim() || DEFAULT_DATA.announceSub;
       if (bannerUrlInput) currentData.bannerImage = bannerUrlInput;
@@ -1301,8 +1738,10 @@
       currentData.walletNum = document.getElementById('adm-wallet-num').value.trim();
       currentData.walletName = document.getElementById('adm-wallet-name').value.trim();
       currentData.walletFee = document.getElementById('adm-wallet-fee').value.trim();
+      currentData.bankLabel = document.getElementById('adm-bank-label').value.trim() || 'ธนาคาร';
       currentData.bankNum = document.getElementById('adm-bank-num').value.trim();
       currentData.bankName = document.getElementById('adm-bank-name').value.trim();
+      currentData.extraBanks = document.getElementById('adm-extra-banks').value;
 
       currentData.fbName = document.getElementById('adm-fb-name').value.trim();
       currentData.fbUrl = document.getElementById('adm-fb-url').value.trim();
@@ -1470,7 +1909,24 @@
       }
     }
 
+    function checkAdminRoute() {
+      var path = (window.location.pathname || '').replace(/\/+$/, '');
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      if (
+        /\/admin$/i.test(path) ||
+        hash === '#admin' ||
+        search.indexOf('admin') !== -1
+      ) {
+        openPinModal();
+      }
+    }
+
+    window.addEventListener('hashchange', checkAdminRoute);
+    window.addEventListener('popstate', checkAdminRoute);
+
     renderAll();
+    checkAdminRoute();
   </script>
 </body>
-</html>
+  </html>
